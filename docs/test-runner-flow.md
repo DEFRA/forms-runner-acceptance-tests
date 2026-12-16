@@ -19,8 +19,8 @@ The suite is currently built around three main test styles:
   - `use.trace: 'retain-on-failure'` — traces collected only on test failure
   - `use.video: 'retain-on-failure'` — videos collected only on test failure
   - Top-level `retries`: `1` in CI, `0` locally
-  - The `chromium` project currently overrides retries to `1`
-  - Projects: only `chromium` (Desktop Chrome device profile, 1920x1080)
+  - Both projects currently override retries to `1`
+  - Projects: `account-recovery` for the account recovery tests, with at most 3 workers, and `chromium` for all the others (both Desktop Chrome device profile, 1920x1080)
 
 ## `form.spec.js`: traversal-style test
 
@@ -56,7 +56,7 @@ Repeat page handling:
   - `DRAFT_FORM_DEFINITION_IDS`
   - `TEST_FORM_DEFINITION_IDS`
 - Builds journeys dynamically for configured live, draft, and fully-submitted test forms.
-- This is the suite currently wired to `npm test` via the package script.
+- `npm test` runs this suite and the account recovery suite.
 
 Test location: `test/tests/live-form-manager.spec.js`
 
@@ -101,8 +101,8 @@ Checks performed:
 
 ## Package scripts
 
-- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js`).
-- `npm run test:account-recovery` runs the account recovery tests, with 3 workers so that the test harness is not overloaded.
+- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js` and `account-recovery/`).
+- `npm run test:account-recovery` runs only the account recovery tests.
 - `npx playwright test` runs the full suite under `test/`.
 - `npm run report` opens the generated HTML report.
 

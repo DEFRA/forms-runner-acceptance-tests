@@ -44,9 +44,10 @@ Start the applications you are testing on the URLs configured in `.env` / `.env.
 npm test
 ```
 
-`npm test` runs only the managed-form tests.
+`npm test` runs the managed-form tests and the account recovery tests. See the next section for what the account recovery
+tests need.
 
-### Running the account recovery tests
+### Running only the account recovery tests
 
 These tests need forms-runner, forms-identity-ui, forms-identity-api, forms-audit-api and their dependencies,
 including MongoDB. Start them with
