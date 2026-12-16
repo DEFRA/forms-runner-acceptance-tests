@@ -44,6 +44,21 @@ Start the applications you are testing on the URLs configured in `.env` / `.env.
 npm test
 ```
 
+`npm test` runs only the managed-form tests.
+
+### Running the account recovery tests
+
+These tests need forms-runner, forms-identity-ui, forms-identity-api and their dependencies. Start them with
+the test harness in [forms-development-tools](https://github.com/DEFRA/forms-development-tools)
+(`test-harness/run-harness.sh`), which also adds the form the tests use.
+
+Copy `.env.sample` to `.env`. The GOV.UK Pay values have to be set, although these tests do not use them, because the
+configuration is checked as a whole. Then run:
+
+```bash
+npm run test:account-recovery
+```
+
 ### Debugging local tests
 
 ```bash
