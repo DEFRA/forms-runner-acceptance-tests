@@ -12,9 +12,14 @@ export class SecurityCodePage extends IdentityPage {
    * @param {Language} language Language the page is shown in.
    * @param {string} path The page's path after /interaction/{uid}/.
    * @param {string} headingText The page's h1, in the page's language.
+   * @param {string} [submitButtonText] Text of the button that sends the code,
+   * where it is not the usual "Continue".
    */
-  constructor(page, language, path, headingText) {
+  constructor(page, language, path, headingText, submitButtonText) {
     super(page, language, path, headingText)
+    this.submitButton = submitButtonText
+      ? page.getByRole('button', { name: submitButtonText, exact: true })
+      : this.continueButton
     this.codeInput = page.getByRole('textbox', {
       name: this.text.securityCodeLabel
     })
@@ -32,7 +37,7 @@ export class SecurityCodePage extends IdentityPage {
    */
   async enterCode(code) {
     await this.codeInput.fill(code)
-    await this.continueButton.click()
+    await this.submitButton.click()
   }
 
   /**

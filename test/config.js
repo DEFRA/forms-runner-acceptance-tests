@@ -27,7 +27,10 @@ export const configSchema = joi
     GOVPAY_TEST_EMAIL: joi.string().email().required(),
     FORMS_RUNNER_URL: joi.string().uri().allow('').optional().default(''),
     FORMS_IDENTITY_API_URL: joi.string().uri().default('http://localhost:3010'),
-    OTP_TEST_READ_SECRET: joi.string().allow('').optional().default('')
+    OTP_TEST_READ_SECRET: joi.string().allow('').optional().default(''),
+    MONGO_URI: joi
+      .string()
+      .default('mongodb://localhost:27017/?directConnection=true')
   })
   .prefs({ convert: true, abortEarly: false })
 
@@ -51,6 +54,7 @@ export const configSchema = joi
  *  @property {string} FORMS_RUNNER_URL Forms Runner base URL.
  *  @property {string} FORMS_IDENTITY_API_URL Forms Identity API base URL for reading test security codes.
  *  @property {string} OTP_TEST_READ_SECRET Shared secret for reading test security codes from Forms Identity API.
+ *  @property {string} MONGO_URI Test harness MongoDB connection string for reading audit records and resetting sign-in data.
  */
 /**
  * @type {config}
@@ -75,7 +79,8 @@ export const config = joi.attempt(
     GOVPAY_TEST_EMAIL: process.env.GOVPAY_TEST_EMAIL,
     FORMS_RUNNER_URL: process.env.FORMS_RUNNER_URL,
     FORMS_IDENTITY_API_URL: process.env.FORMS_IDENTITY_API_URL,
-    OTP_TEST_READ_SECRET: process.env.OTP_TEST_READ_SECRET
+    OTP_TEST_READ_SECRET: process.env.OTP_TEST_READ_SECRET,
+    MONGO_URI: process.env.MONGO_URI
   },
   configSchema
 )

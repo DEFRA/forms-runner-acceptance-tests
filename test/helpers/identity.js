@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto'
 
 import { config } from '../config.js'
+import { withDatabase } from './mongo.js'
 
 /**
  * Test sign-ins for forms-identity-ui and forms-identity-api.
@@ -20,7 +21,11 @@ export const TEST_EMAIL_DOMAIN = 'example.forms.defra.gov.uk'
 export const OTP_PURPOSE = {
   signInVerifyEmail: 'SIGNIN_VERIFY_EMAIL',
   recoveryVerifyPhone: 'RECOVERY_VERIFY_PHONE',
-  recoveryVerifyEmail: 'RECOVERY_VERIFY_EMAIL'
+  recoveryVerifyEmail: 'RECOVERY_VERIFY_EMAIL',
+  changeEmailVerifyPhone: 'ACCOUNT_CHANGE_EMAIL_VERIFY_PHONE',
+  changeEmailVerifyEmail: 'ACCOUNT_CHANGE_EMAIL_VERIFY_EMAIL',
+  changePhoneVerifyEmail: 'ACCOUNT_CHANGE_PHONE_VERIFY_EMAIL',
+  deleteAccountVerifyEmail: 'ACCOUNT_DELETE_ACCOUNT_VERIFY_EMAIL'
 }
 
 /**
@@ -39,6 +44,38 @@ export function newTestEmail(prefix = 'acceptance') {
  */
 export function newTestPhoneNumber() {
   return `07700900${String(randomInt(1000)).padStart(3, '0')}`
+}
+
+/**
+ * Create a new test address and test mobile number, for a sign-in that does
+ * not exist yet.
+ * @param {string} [prefix] Start of the email address.
+ * @returns {TestAccount} Details for a new sign-in.
+ */
+export function newTestAccount(prefix = 'acceptance') {
+  return { email: newTestEmail(prefix), phoneNumber: newTestPhoneNumber() }
+}
+
+/**
+ * Pick a test mobile number that is not the given one.
+ * @param {string} phoneNumber Mobile number to avoid.
+ * @returns {string} Mobile number, written as 07700900nnn.
+ */
+export function otherTestPhoneNumber(phoneNumber) {
+  let other = newTestPhoneNumber()
+  while (other === phoneNumber) {
+    other = newTestPhoneNumber()
+  }
+  return other
+}
+
+/**
+ * Write a UK mobile number in the form +447700900nnn.
+ * @param {string} phoneNumber Mobile number, written as 07700900nnn.
+ * @returns {string} Mobile number in E.164 format.
+ */
+export function toE164(phoneNumber) {
+  return `+44${phoneNumber.replace(/\D/g, '').slice(1)}`
 }
 
 /**
@@ -90,6 +127,25 @@ export async function getTestOtp(email, purpose) {
  */
 export function wrongCode(code) {
   return code === '000000' ? '111111' : '000000'
+}
+
+/**
+ * Remove the limits on how many codes can be sent to a sign-in's mobile
+ * number and to these email addresses. A test that reaches a limit calls this
+ * afterwards, so that a later test given the same random mobile number is not
+ * locked out.
+ * @param {TestAccount} account Sign-in.
+ * @param {...string} emails Other email addresses.
+ * @returns {Promise<void>}
+ */
+export async function clearCodeRequestLimits(account, ...emails) {
+  const targets = [
+    toE164(account.phoneNumber),
+    ...[account.email, ...emails].map((email) => email.toLowerCase())
+  ]
+  await withDatabase('forms-identity-api', (db) =>
+    db.collection('otp-lockouts').deleteMany({ target: { $in: targets } })
+  )
 }
 
 /**

@@ -13,14 +13,15 @@ function escapeRegExp(value) {
 
 /**
  * A page of forms-identity-ui, the sign-in service forms-runner sends users
- * to. Each page sits under /interaction/{uid}/, where uid names the sign-in
- * attempt.
+ * to. The sign-in pages sit under /interaction/{uid}/, where uid names the
+ * sign-in attempt. The account pages and the sign-out page do not.
  */
 export class IdentityPage {
   /**
    * @param {Page} page Playwright page.
    * @param {Language} language Language the page is shown in.
-   * @param {string} path The page's path after /interaction/{uid}/.
+   * @param {string} path The page's path after /interaction/{uid}/ or, for a
+   * page outside a sign-in, its path from the root, starting with /.
    * @param {string} headingText The page's h1, in the page's language.
    */
   constructor(page, language, path, headingText) {
@@ -32,9 +33,14 @@ export class IdentityPage {
       name: this.text.continueButton,
       exact: true
     })
-    this.urlPattern = new RegExp(
-      `/interaction/[^/]+/${escapeRegExp(path)}(?:[?#]|$)`
-    )
+    // The "There is a problem" box at the top of a page with errors
+    this.errorSummary = page
+      .getByRole('alert')
+      .filter({ hasText: this.text.errorSummaryTitle })
+    const pathPattern = path.startsWith('/')
+      ? escapeRegExp(path)
+      : `/interaction/[^/]+/${escapeRegExp(path)}`
+    this.urlPattern = new RegExp(`${pathPattern}(?:[?#]|$)`)
   }
 
   /**
@@ -44,6 +50,17 @@ export class IdentityPage {
   async expectToBeShown() {
     await expect(this.page).toHaveURL(this.urlPattern)
     await expect(this.heading).toBeVisible()
+  }
+
+  /**
+   * Check the page is shown with exactly these errors in its error summary,
+   * in this order.
+   * @param {...string} messages Error messages.
+   * @returns {Promise<void>}
+   */
+  async expectErrors(...messages) {
+    await expect(this.heading).toBeVisible()
+    await expect(this.errorSummary.getByRole('listitem')).toHaveText(messages)
   }
 }
 

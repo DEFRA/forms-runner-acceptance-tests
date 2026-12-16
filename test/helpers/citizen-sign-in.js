@@ -1,14 +1,14 @@
+import { createHash } from 'node:crypto'
+
+import { expect } from '@playwright/test'
+
 import { config } from '../config.js'
 import { CheckYourEmailPage } from '../page-objects/identity/check-your-email-page.js'
 import { MobileNumberPage } from '../page-objects/identity/mobile-number-page.js'
 import { SignInEmailPage } from '../page-objects/identity/sign-in-email-page.js'
 import { RunnerPage } from '../page-objects/runner/runner-page.js'
-import {
-  OTP_PURPOSE,
-  getTestOtp,
-  newTestEmail,
-  newTestPhoneNumber
-} from './identity.js'
+import { OTP_PURPOSE, getTestOtp, newTestAccount } from './identity.js'
+import { withDatabase } from './mongo.js'
 
 /**
  * Sign-in to forms-runner. The runner sends the user to forms-identity-ui to
@@ -79,17 +79,13 @@ export async function signIn(page, email) {
 }
 
 /**
- * Create a sign-in with a new test address and test mobile number. The page
- * is left signed in to the runner.
+ * Create a sign-in, by default with a new test address and test mobile
+ * number. The page is left signed in to the runner.
  * @param {Page} page Playwright page.
+ * @param {TestAccount} [account] Details for the new sign-in.
  * @returns {Promise<TestAccount>} Details of the new sign-in.
  */
-export async function createSignIn(page) {
-  const account = {
-    email: newTestEmail('recovery'),
-    phoneNumber: newTestPhoneNumber()
-  }
-
+export async function createSignIn(page, account = newTestAccount('recovery')) {
   await enterEmailAndCode(await startSignIn(page), account.email)
 
   const mobileNumberPage = new MobileNumberPage(page)
@@ -103,7 +99,47 @@ export async function createSignIn(page) {
 }
 
 /**
+ * Get the uid of the sign-in a forms-identity-ui sign-in page belongs to.
+ * @param {Page} page Playwright page, on a sign-in page.
+ * @returns {string} Uid of the sign-in.
+ */
+export function signInUid(page) {
+  const uid = /\/interaction\/([^/?#]+)/.exec(page.url())?.[1]
+  if (!uid) {
+    throw new Error(`${page.url()} is not a page of a sign-in`)
+  }
+  return uid
+}
+
+/**
+ * Get the id forms-identity-api knows a sign-in by. forms-identity-ui sends
+ * it a SHA-256 hash of the uid instead of the uid itself (see hash-id.js in
+ * forms-identity-ui), so this is the id in its database and audit records.
+ * @param {string} uid Uid of the sign-in.
+ * @returns {string} Hashed uid.
+ */
+export function hashedSignInUid(uid) {
+  return createHash('sha256').update(uid).digest('base64url')
+}
+
+/**
+ * End a sign-in as if its time had run out, by deleting it from
+ * forms-identity-api's database. A sign-in otherwise lasts an hour.
+ * @param {string} uid Uid of the sign-in.
+ * @returns {Promise<void>}
+ */
+export async function expireSignIn(uid) {
+  const { deletedCount } = await withDatabase('forms-identity-api', (db) => {
+    /** @type {Collection<{ _id: string }>} */
+    const interactions = db.collection('interaction')
+    return interactions.deleteOne({ _id: hashedSignInUid(uid) })
+  })
+  expect(deletedCount, `the sign-in ${uid} to expire`).toBe(1)
+}
+
+/**
  * @import {Page} from '@playwright/test'
+ * @import {Collection} from 'mongodb'
  * @import {Language} from '../page-objects/identity/identity-text.js'
  * @import {TestAccount} from './identity.js'
  */

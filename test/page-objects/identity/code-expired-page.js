@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test'
+
 import { IdentityPage } from './identity-page.js'
 import { IDENTITY_TEXT } from './identity-text.js'
 
@@ -16,6 +18,29 @@ export class CodeExpiredPage extends IdentityPage {
     const text = IDENTITY_TEXT[language].codeExpired
     super(page, language, path, text.heading)
     this.sendNewCodeButton = page.getByRole('button', { name: text.button })
+  }
+
+  /**
+   * Check the page names the email address the code was sent to.
+   * @param {string} email Email address the code was sent to.
+   * @returns {Promise<void>}
+   */
+  async expectSentToEmail(email) {
+    await expect(this.page.getByRole('main')).toContainText(
+      `${this.text.codeExpired.sentToEmail} ${email}`
+    )
+  }
+
+  /**
+   * Check the page names the last 4 digits of the number the code went to.
+   * @param {string} phoneNumber Mobile number the code was sent to.
+   * @returns {Promise<void>}
+   */
+  async expectSentToPhoneEnding(phoneNumber) {
+    const lastFourDigits = phoneNumber.replace(/\D/g, '').slice(-4)
+    await expect(this.page.getByRole('main')).toContainText(
+      `${this.text.codeExpired.sentToPhone} ${lastFourDigits}`
+    )
   }
 }
 

@@ -48,7 +48,8 @@ npm test
 
 ### Running the account recovery tests
 
-These tests need forms-runner, forms-identity-ui, forms-identity-api and their dependencies. Start them with
+These tests need forms-runner, forms-identity-ui, forms-identity-api, forms-audit-api and their dependencies,
+including MongoDB. Start them with
 the test harness in [forms-development-tools](https://github.com/DEFRA/forms-development-tools)
 (`test-harness/run-harness.sh`), which also adds the form the tests use.
 
