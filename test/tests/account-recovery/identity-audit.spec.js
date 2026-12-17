@@ -13,6 +13,7 @@ import {
   otherTestPhoneNumber,
   toE164
 } from '../../helpers/identity.js'
+import { NEEDS_MONGO, hasMongo } from '../../helpers/mongo.js'
 
 /** The audit fields every forms-identity event has */
 const IDENTITY_EVENT = {
@@ -27,6 +28,10 @@ test.describe.configure({ timeout: 150000 })
 // forms-audit-api sends an event it does not accept to its dead letter queue
 // instead of storing it, so each record found shows the event was accepted
 test.describe('Audit of account recovery', () => {
+  // forms-audit-api has no API that returns these records, so they are read
+  // from its database
+  test.skip(!hasMongo, NEEDS_MONGO)
+
   test('a recovery records that the sign-in was recovered and then signed in', async ({
     account,
     newEmail,
