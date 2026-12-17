@@ -28,7 +28,7 @@ export const configSchema = joi
     FORMS_RUNNER_URL: joi.string().uri().allow('').optional().default(''),
     FORMS_IDENTITY_API_URL: joi.string().uri().default('http://localhost:3010'),
     OTP_TEST_READ_SECRET: joi.string().allow('').optional().default(''),
-    MONGO_URI: joi.string().allow('').optional().default('')
+    TEST_MONGO_URI: joi.string().allow('').optional().default('')
   })
   .prefs({ convert: true, abortEarly: false })
 
@@ -52,7 +52,7 @@ export const configSchema = joi
  *  @property {string} FORMS_RUNNER_URL Forms Runner base URL.
  *  @property {string} FORMS_IDENTITY_API_URL Forms Identity API base URL for reading test security codes.
  *  @property {string} OTP_TEST_READ_SECRET Shared secret for reading test security codes from Forms Identity API.
- *  @property {string} MONGO_URI MongoDB connection string for reading audit records and resetting sign-in data. Empty where the tests cannot reach MongoDB, such as in CDP, and the tests that need it are skipped.
+ *  @property {string} TEST_MONGO_URI Test harness MongoDB connection string for reading audit records and resetting sign-in data. Not MONGO_URI, which CDP sets in every container to a MongoDB the tests cannot reach. Empty where the tests cannot reach MongoDB, such as in CDP, and the tests that need it are skipped.
  */
 /**
  * @type {config}
@@ -78,7 +78,7 @@ export const config = joi.attempt(
     FORMS_RUNNER_URL: process.env.FORMS_RUNNER_URL,
     FORMS_IDENTITY_API_URL: process.env.FORMS_IDENTITY_API_URL,
     OTP_TEST_READ_SECRET: process.env.OTP_TEST_READ_SECRET,
-    MONGO_URI: process.env.MONGO_URI
+    TEST_MONGO_URI: process.env.TEST_MONGO_URI
   },
   configSchema
 )

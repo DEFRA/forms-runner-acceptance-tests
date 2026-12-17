@@ -60,8 +60,10 @@ configuration is checked as a whole.
 The tests read security codes from forms-identity-api, using `OTP_TEST_READ_SECRET`. Where it is not set, all the
 account recovery tests are skipped.
 
-Some of these tests connect to MongoDB directly, using `MONGO_URI`. In CDP the tests cannot connect to a service's
-MongoDB, so leave `MONGO_URI` out there: the tests that need it are skipped and the others still run. See
+Some of these tests connect to MongoDB directly, using `TEST_MONGO_URI`. In CDP the tests cannot connect to a
+service's MongoDB, so leave `TEST_MONGO_URI` out there: the tests that need it are skipped and the others still run.
+The tests do not use `MONGO_URI`, because CDP sets it in every container, the tests' included, to a MongoDB they
+cannot reach. See
 [docs/test-runner-flow.md](docs/test-runner-flow.md) for which tests are skipped.
 
 Then run:
