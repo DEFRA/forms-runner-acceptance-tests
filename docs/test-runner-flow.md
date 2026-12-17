@@ -72,9 +72,15 @@ Test location: `test/tests/live-form-manager.spec.js`
 - Uses environment variables from `test/config.js`:
   - `FORMS_RUNNER_URL`
   - `FORMS_IDENTITY_API_URL`
-  - `OTP_TEST_READ_SECRET`
-  - `MONGO_URI`
-- The tests connect to the test harness's MongoDB to read audit records, end a sign-in early and clear the limits on security code requests.
+  - `OTP_TEST_READ_SECRET`: forms-identity-api's secret for reading test security codes. Where it is not set, every account recovery test is skipped, because each one signs in or reads a security code.
+  - `MONGO_URI` (optional)
+- When `MONGO_URI` is set, the tests connect to the test harness's MongoDB to read audit records, end a sign-in early and clear the limits on security code requests.
+- In CDP the tests cannot connect to a service's MongoDB, so `MONGO_URI` is not set there. Without it:
+  - These tests are skipped, because they cannot work without MongoDB:
+    - `identity-audit.spec.js`: all the tests. forms-audit-api has no API that returns identity audit records.
+    - `account-recovery-limits.spec.js`: "Account recovery code limits for a mobile number", because the count of codes for the mobile number has to start at zero and a lockout has to be removed afterwards.
+    - `account-recovery-limits.spec.js`: "Account recovery after the sign-in expires", because the sign-in is ended early by deleting it.
+  - The other tests run, without clearing the limits on security code requests first. There are only 1000 test mobile numbers, so a test can be given a number an earlier test used. Each of these tests asks for at most two codes for a mobile number, below the limit of five, so this is very unlikely to lock one out.
 - The page objects are in `test/page-objects/`, and the journey helpers are in `test/helpers/`.
 - Needs the test harness from `forms-development-tools` to be running.
 

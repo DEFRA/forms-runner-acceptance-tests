@@ -55,7 +55,16 @@ the test harness in [forms-development-tools](https://github.com/DEFRA/forms-dev
 (`test-harness/run-harness.sh`), which also adds the form the tests use.
 
 Copy `.env.sample` to `.env`. The GOV.UK Pay values have to be set, although these tests do not use them, because the
-configuration is checked as a whole. Then run:
+configuration is checked as a whole.
+
+The tests read security codes from forms-identity-api, using `OTP_TEST_READ_SECRET`. Where it is not set, all the
+account recovery tests are skipped.
+
+Some of these tests connect to MongoDB directly, using `MONGO_URI`. In CDP the tests cannot connect to a service's
+MongoDB, so leave `MONGO_URI` out there: the tests that need it are skipped and the others still run. See
+[docs/test-runner-flow.md](docs/test-runner-flow.md) for which tests are skipped.
+
+Then run:
 
 ```bash
 npm run test:account-recovery

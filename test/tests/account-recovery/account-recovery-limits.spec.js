@@ -13,6 +13,7 @@ import {
   startSignIn
 } from '../../helpers/citizen-sign-in.js'
 import { clearCodeRequestLimits } from '../../helpers/identity.js'
+import { NEEDS_MONGO, hasMongo } from '../../helpers/mongo.js'
 
 /**
  * How many codes identity-api sends to one mobile number or email address
@@ -32,7 +33,51 @@ const LOCKOUT_DURATION = '2 hours'
 // asking for several codes on the way
 test.describe.configure({ timeout: 60000 })
 
-test.describe('Account recovery code limits', () => {
+test.describe('Account recovery code limits for a new email address', () => {
+  test('asking for too many email codes for one new address shows the locked out page', /* NOSONAR */ async ({
+    account,
+    newEmail,
+    recovery
+  }) => {
+    // Only the new address, which no other test uses, reaches the limit, so
+    // without MongoDB there is no need to clear it afterwards
+    try {
+      await recovery.start()
+      await recovery.enterDetails(account)
+      await recovery.enterPhoneCode(account)
+      // Entering the new address sends the first code
+      await recovery.enterNewEmail(newEmail)
+      for (let request = 2; request <= MAX_CODE_REQUESTS; request++) {
+        await recovery.resendEmailCode() // NOSONAR
+      }
+
+      await recovery.requestNewEmailCode()
+
+      const lockedOutPage = new LockedOutPage(
+        recovery.page,
+        'recover/check-new-email/resend'
+      )
+      await lockedOutPage.expectToBeShown()
+      await lockedOutPage.expectTimeLeft(LOCKOUT_DURATION)
+
+      // The last code sent still works
+      await recovery.open('recover/check-new-email')
+      await recovery.enterEmailCode(newEmail)
+    } finally {
+      if (hasMongo) {
+        await clearCodeRequestLimits(account, newEmail)
+      }
+    }
+  })
+})
+
+test.describe('Account recovery code limits for a mobile number', () => {
+  // These tests ask for as many codes as the limit allows for the sign-in's
+  // mobile number, so its count has to start at zero. Only MongoDB can reset
+  // it, and remove a lockout afterwards, so that a later test given the same
+  // random number is not locked out.
+  test.skip(!hasMongo, NEEDS_MONGO)
+
   test('asking for too many text message codes for one mobile number shows the locked out page', /* NOSONAR */ async ({
     account,
     newEmail,
@@ -59,38 +104,6 @@ test.describe('Account recovery code limits', () => {
       await recovery.open('recover/check-phone')
       await recovery.enterPhoneCode(account)
       await recovery.enterNewEmail(newEmail)
-      await recovery.enterEmailCode(newEmail)
-    } finally {
-      await clearCodeRequestLimits(account, newEmail)
-    }
-  })
-
-  test('asking for too many email codes for one new address shows the locked out page', /* NOSONAR */ async ({
-    account,
-    newEmail,
-    recovery
-  }) => {
-    try {
-      await recovery.start()
-      await recovery.enterDetails(account)
-      await recovery.enterPhoneCode(account)
-      // Entering the new address sends the first code
-      await recovery.enterNewEmail(newEmail)
-      for (let request = 2; request <= MAX_CODE_REQUESTS; request++) {
-        await recovery.resendEmailCode() // NOSONAR
-      }
-
-      await recovery.requestNewEmailCode()
-
-      const lockedOutPage = new LockedOutPage(
-        recovery.page,
-        'recover/check-new-email/resend'
-      )
-      await lockedOutPage.expectToBeShown()
-      await lockedOutPage.expectTimeLeft(LOCKOUT_DURATION)
-
-      // The last code sent still works
-      await recovery.open('recover/check-new-email')
       await recovery.enterEmailCode(newEmail)
     } finally {
       await clearCodeRequestLimits(account, newEmail)
@@ -141,7 +154,9 @@ test.describe('Account recovery code limits', () => {
 })
 
 test.describe('Account recovery after the sign-in expires', () => {
-  // A sign-in lasts an hour. These tests end it early instead of waiting.
+  // A sign-in lasts an hour. These tests end it early instead of waiting, by
+  // deleting it from MongoDB.
+  test.skip(!hasMongo, NEEDS_MONGO)
 
   test('continuing after the sign-in expires starts a new sign-in that returns to the same form', async ({
     account,

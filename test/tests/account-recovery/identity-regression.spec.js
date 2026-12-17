@@ -17,6 +17,7 @@ import {
   newTestEmail,
   otherTestPhoneNumber
 } from '../../helpers/identity.js'
+import { hasMongo } from '../../helpers/mongo.js'
 
 // Sonar rule S2699 does not see checks made inside page object and journey
 // methods, such as expectErrors(), so it reports the tests below that check
@@ -62,8 +63,12 @@ test.describe('Sign-in after the account recovery changes', () => {
     browser
   }) => {
     const newPhoneNumber = otherTestPhoneNumber(account.phoneNumber)
-    // An earlier test may have asked for codes for this number
-    await clearCodeRequestLimits({ ...account, phoneNumber: newPhoneNumber })
+    // An earlier test may have asked for codes for this number. Without
+    // MongoDB the count cannot be reset, but this test asks for only one code
+    // for it, so it is very unlikely to be locked out.
+    if (hasMongo) {
+      await clearCodeRequestLimits({ ...account, phoneNumber: newPhoneNumber })
+    }
     await signIn(page, account.email)
 
     const accountJourney = new AccountJourney(page)

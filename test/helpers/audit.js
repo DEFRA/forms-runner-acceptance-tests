@@ -7,8 +7,9 @@ import { withDatabase } from './mongo.js'
  * event to SNS, and forms-audit-api reads it from SQS and stores it. An event
  * forms-audit-api does not accept is sent to the dead letter queue instead of
  * being stored, so a stored record shows the event was accepted.
- * forms-audit-api has no API for reading these records, so they are read from
- * its database.
+ * forms-audit-api has no API for reading these records: its
+ * GET /audit/forms/{id} returns only the records of forms. So they are read
+ * from its database, and the tests that read them need MONGO_URI.
  */
 
 /** The audit event types of forms-identity, as forms-model names them */
