@@ -591,7 +591,7 @@ npx playwright test
 npm test
 ```
 
-This currently runs the managed-form journey suite in `test/tests/live-form-manager.spec.js`.
+This runs the managed-form journey suite in `test/tests/live-form-manager.spec.js` and the account recovery suite in `test/tests/account-recovery/`.
 
 ### Run Tests in a Specific File
 
@@ -627,7 +627,7 @@ npx playwright test --debug
 npx playwright test --project chromium
 ```
 
-At the moment, only the `chromium` project is configured in `playwright.config.js`.
+Two projects are configured in `playwright.config.js`. `account-recovery` runs the account recovery tests, and `chromium` runs all the others.
 
 ### List All Tests Without Running
 

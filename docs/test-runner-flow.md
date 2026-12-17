@@ -19,8 +19,8 @@ The suite is currently built around three main test styles:
   - `use.trace: 'retain-on-failure'` — traces collected only on test failure
   - `use.video: 'retain-on-failure'` — videos collected only on test failure
   - Top-level `retries`: `1` in CI, `0` locally
-  - The `chromium` project currently overrides retries to `1`
-  - Projects: only `chromium` (Desktop Chrome device profile, 1920x1080)
+  - Both projects currently override retries to `1`
+  - Projects: `account-recovery` for the account recovery tests, with at most 3 workers, and `chromium` for all the others (both Desktop Chrome device profile, 1920x1080)
 
 ## `form.spec.js`: traversal-style test
 
@@ -56,9 +56,29 @@ Repeat page handling:
   - `DRAFT_FORM_DEFINITION_IDS`
   - `TEST_FORM_DEFINITION_IDS`
 - Builds journeys dynamically for configured live, draft, and fully-submitted test forms.
-- This is the suite currently wired to `npm test` via the package script.
+- `npm test` runs this suite and the account recovery suite.
 
 Test location: `test/tests/live-form-manager.spec.js`
+
+## `account-recovery/`: account recovery journey
+
+- Tests the "I can't access my email" journey of forms-identity-ui, starting from and returning to Forms Runner.
+- `account-recovery.spec.js` covers the journeys that succeed.
+- `account-recovery-errors.spec.js` covers the error messages, details that match no sign-in, and wrong or used-up security codes.
+- `account-recovery-limits.spec.js` covers the limits on security code requests, and sign-ins that expire.
+- `identity-regression.spec.js` covers sign-in, sign-out and the account page, which account recovery also changed.
+- `identity-audit.spec.js` covers the audit records. A record can take up to a minute to arrive.
+- Each test creates its own sign-in with a test email address and a test mobile number. `forms-identity-api` sends no messages to these. The tests read the security codes from its API instead.
+- Uses environment variables from `test/config.js`:
+  - `FORMS_RUNNER_URL`
+  - `FORMS_IDENTITY_API_URL`
+  - `OTP_TEST_READ_SECRET`
+  - `MONGO_URI`
+- The tests connect to the test harness's MongoDB to read audit records, end a sign-in early and clear the limits on security code requests.
+- The page objects are in `test/page-objects/`, and the journey helpers are in `test/helpers/`.
+- Needs the test harness from `forms-development-tools` to be running.
+
+Test location: `test/tests/account-recovery/`
 
 ## `conditions.spec.js`: mapping/contract tests
 
@@ -81,7 +101,8 @@ Checks performed:
 
 ## Package scripts
 
-- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js`).
+- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js` and `account-recovery/`).
+- `npm run test:account-recovery` runs only the account recovery tests.
 - `npx playwright test` runs the full suite under `test/`.
 - `npm run report` opens the generated HTML report.
 

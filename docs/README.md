@@ -18,8 +18,10 @@ This folder contains project documentation for the `forms-runner-acceptance-test
 - Form definition fixtures live under `test/data/`.
 - Controllers live under `test/controllers/`.
 - Conditions live under `test/conditions/`.
+- Page objects for the sign-in and account recovery pages live under `test/page-objects/`.
 - `npx playwright test` runs the full Playwright suite.
-- `npm test` currently runs the managed-form journey suite in `test/tests/live-form-manager.spec.js`.
+- `npm test` runs the managed-form journey suite in `test/tests/live-form-manager.spec.js` and the account recovery suite in `test/tests/account-recovery/`.
+- `npm run test:account-recovery` runs only the account recovery suite.
 
 ## Getting Started
 

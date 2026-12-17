@@ -33,11 +33,23 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: '**/account-recovery/**',
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 }
       },
       retries: 1
+    },
+    {
+      name: 'account-recovery',
+      testMatch: '**/account-recovery/**/*.spec.js',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 }
+      },
+      retries: 1,
+      /* A computer that is also running the test harness slows down with more */
+      workers: 3
     }
   ]
 })
