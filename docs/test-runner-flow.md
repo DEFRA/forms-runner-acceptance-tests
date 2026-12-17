@@ -73,9 +73,9 @@ Test location: `test/tests/live-form-manager.spec.js`
   - `FORMS_RUNNER_URL`
   - `FORMS_IDENTITY_API_URL`
   - `OTP_TEST_READ_SECRET`: forms-identity-api's secret for reading test security codes. Where it is not set, every account recovery test is skipped, because each one signs in or reads a security code.
-  - `MONGO_URI` (optional)
-- When `MONGO_URI` is set, the tests connect to the test harness's MongoDB to read audit records, end a sign-in early and clear the limits on security code requests.
-- In CDP the tests cannot connect to a service's MongoDB, so `MONGO_URI` is not set there. Without it:
+  - `TEST_MONGO_URI` (optional)
+- When `TEST_MONGO_URI` is set, the tests connect to the test harness's MongoDB to read audit records, end a sign-in early and clear the limits on security code requests.
+- In CDP the tests cannot connect to a service's MongoDB, so `TEST_MONGO_URI` is not set there. The tests do not use `MONGO_URI`, because CDP sets it in every container, the tests' included, to a MongoDB they cannot reach. Without `TEST_MONGO_URI`:
   - These tests are skipped, because they cannot work without MongoDB:
     - `identity-audit.spec.js`: all the tests. forms-audit-api has no API that returns identity audit records.
     - `account-recovery-limits.spec.js`: "Account recovery code limits for a mobile number", because the count of codes for the mobile number has to start at zero and a lockout has to be removed afterwards.

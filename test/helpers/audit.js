@@ -9,7 +9,7 @@ import { withDatabase } from './mongo.js'
  * being stored, so a stored record shows the event was accepted.
  * forms-audit-api has no API for reading these records: its
  * GET /audit/forms/{id} returns only the records of forms. So they are read
- * from its database, and the tests that read them need MONGO_URI.
+ * from its database, and the tests that read them need TEST_MONGO_URI.
  */
 
 /** The audit event types of forms-identity, as forms-model names them */
