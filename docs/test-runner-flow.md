@@ -56,7 +56,7 @@ Repeat page handling:
   - `DRAFT_FORM_DEFINITION_IDS`
   - `TEST_FORM_DEFINITION_IDS`
 - Builds journeys dynamically for configured live, draft, and fully-submitted test forms.
-- `npm test` runs this suite and the account recovery suite.
+- `npm test` runs this suite.
 
 Test location: `test/tests/live-form-manager.spec.js`
 
@@ -101,7 +101,7 @@ Checks performed:
 
 ## Package scripts
 
-- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js` and `account-recovery/`).
+- `npm test` runs the repo's default scripted Playwright suite (`live-form-manager.spec.js`). This is what the CDP test suite runs.
 - `npm run test:account-recovery` runs only the account recovery tests.
 - `npx playwright test` runs the full suite under `test/`.
 - `npm run report` opens the generated HTML report.

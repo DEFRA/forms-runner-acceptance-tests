@@ -44,8 +44,8 @@ Start the applications you are testing on the URLs configured in `.env` / `.env.
 npm test
 ```
 
-`npm test` runs the managed-form tests and the account recovery tests. See the next section for what the account recovery
-tests need.
+`npm test` runs the managed-form tests. This is what the CDP test suite runs. The account recovery tests are run
+separately, on the test harness, because they need its MongoDB: see the next section.
 
 ### Running only the account recovery tests
 

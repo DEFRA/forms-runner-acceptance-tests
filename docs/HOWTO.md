@@ -591,7 +591,7 @@ npx playwright test
 npm test
 ```
 
-This runs the managed-form journey suite in `test/tests/live-form-manager.spec.js` and the account recovery suite in `test/tests/account-recovery/`.
+This runs the managed-form journey suite in `test/tests/live-form-manager.spec.js`. This is what the CDP test suite runs. To run the account recovery suite, which needs the test harness, use `npm run test:account-recovery`.
 
 ### Run Tests in a Specific File
 
