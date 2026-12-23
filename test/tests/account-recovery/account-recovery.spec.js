@@ -6,8 +6,8 @@ import { MobileNumberPage } from '../../page-objects/identity/mobile-number-page
 import { RunnerPage } from '../../page-objects/runner/runner-page.js'
 import { RecoveryJourney } from '../../helpers/account-recovery.js'
 import {
-  SIGN_IN_FORM_PATH,
   enterEmailAndCode,
+  getSignInFormPath,
   signIn,
   startSignIn
 } from '../../helpers/citizen-sign-in.js'
@@ -82,7 +82,7 @@ test.describe('Account recovery', () => {
     await recovery.changeEmail(account, newEmail)
     const runnerPage = await recovery.returnToForm()
 
-    await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
+    await runnerPage.expectOnForm(await getSignInFormPath())
     await runnerPage.expectSignedInAs(newEmail)
   })
 
@@ -264,7 +264,7 @@ test.describe('Account recovery', () => {
     await emailChangedPage.expectNewEmail(newEmail)
 
     const runnerPage = await recovery.returnToForm()
-    await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
+    await runnerPage.expectOnForm(await getSignInFormPath())
     await runnerPage.expectSignedInAs(newEmail)
   })
 })

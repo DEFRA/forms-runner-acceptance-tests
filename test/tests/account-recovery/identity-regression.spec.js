@@ -7,8 +7,8 @@ import { SignedOutPage } from '../../page-objects/runner/signed-out-page.js'
 import { RecoveryJourney } from '../../helpers/account-recovery.js'
 import { AccountJourney } from '../../helpers/account-settings.js'
 import {
-  SIGN_IN_FORM_PATH,
   enterEmailAndCode,
+  getSignInFormPath,
   signIn,
   startSignIn
 } from '../../helpers/citizen-sign-in.js'
@@ -34,7 +34,7 @@ test.describe('Sign-in after the account recovery changes', () => {
     await enterEmailAndCode(await startSignIn(page), account.email)
 
     const runnerPage = new RunnerPage(page)
-    await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
+    await runnerPage.expectOnForm(await getSignInFormPath())
     await runnerPage.expectSignedInAs(account.email)
   })
 
@@ -117,7 +117,7 @@ test.describe('Sign-in after the account recovery changes', () => {
     await accountJourney.open(account.email)
     await accountJourney.deleteSignIn(account)
 
-    await page.goto(`${config.FORMS_RUNNER_URL}${SIGN_IN_FORM_PATH}`)
+    await page.goto(`${config.FORMS_RUNNER_URL}${await getSignInFormPath()}`)
     await new RunnerPage(page).expectSignedOut(account.email)
   })
 
@@ -134,7 +134,7 @@ test.describe('Sign-in after the account recovery changes', () => {
     await signOutPage.signOutButton.click()
 
     await new SignedOutPage(page).expectToBeShown()
-    await page.goto(`${config.FORMS_RUNNER_URL}${SIGN_IN_FORM_PATH}`)
+    await page.goto(`${config.FORMS_RUNNER_URL}${await getSignInFormPath()}`)
     await runnerPage.expectSignedOut(account.email)
   })
 })

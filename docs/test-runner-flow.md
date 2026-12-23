@@ -68,9 +68,11 @@ Test location: `test/tests/live-form-manager.spec.js`
 - `account-recovery-limits.spec.js` covers the limits on security code requests, and sign-ins that expire.
 - `identity-regression.spec.js` covers sign-in, sign-out and the account page, which account recovery also changed.
 - `identity-audit.spec.js` covers the audit records. A record can take up to a minute to arrive.
+- The tests sign in from, and return to, the live version of the first form in `TEST_FORM_DEFINITION_IDS`. They do not fill it in or submit it, so any live form can be used. Where none is set, they use the draft preview of the form with the slug `components`, which the test harness adds.
 - Each test creates its own sign-in with a test email address and a test mobile number. `forms-identity-api` sends no messages to these. The tests read the security codes from its API instead.
 - Uses environment variables from `test/config.js`:
   - `FORMS_RUNNER_URL`
+  - `FORMS_MANAGER_URL` and `TEST_FORM_DEFINITION_IDS` (optional): the form to sign in from
   - `FORMS_IDENTITY_API_URL`
   - `OTP_TEST_READ_SECRET`: forms-identity-api's secret for reading test security codes. Where it is not set, every account recovery test is skipped, because each one signs in or reads a security code.
   - `TEST_MONGO_URI` (optional)
