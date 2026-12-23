@@ -6,9 +6,9 @@ import { TimedOutPage } from '../../page-objects/identity/timed-out-page.js'
 import { RunnerPage } from '../../page-objects/runner/runner-page.js'
 import { RecoveryJourney } from '../../helpers/account-recovery.js'
 import {
-  SIGN_IN_FORM_PATH,
   enterEmailAndCode,
   expireSignIn,
+  getSignInFormPath,
   signInUid,
   startSignIn
 } from '../../helpers/citizen-sign-in.js'
@@ -176,7 +176,7 @@ test.describe('Account recovery after the sign-in expires', () => {
 
     await enterEmailAndCode(emailPage, account.email)
     const runnerPage = new RunnerPage(page)
-    await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
+    await runnerPage.expectOnForm(await getSignInFormPath())
     await runnerPage.expectSignedInAs(account.email)
   })
 

@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.js'
 import { AccountJourney } from '../../helpers/account-settings.js'
 import { AUDIT_EVENT, waitForAuditRecord } from '../../helpers/audit.js'
 import {
-  SIGN_IN_FORM_PATH,
+  getSignInFormPath,
   hashedSignInUid,
   signIn,
   signInUid
@@ -39,7 +39,7 @@ test.describe('Audit of account recovery', () => {
   }) => {
     await recovery.changeEmail(account, newEmail)
     const runnerPage = await recovery.returnToForm()
-    await runnerPage.expectOnForm(SIGN_IN_FORM_PATH)
+    await runnerPage.expectOnForm(await getSignInFormPath())
 
     const recovered = await waitForAuditRecord({
       type: AUDIT_EVENT.accountRecovered,

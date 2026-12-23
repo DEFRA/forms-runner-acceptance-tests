@@ -52,7 +52,10 @@ tests need.
 These tests need forms-runner, forms-identity-ui, forms-identity-api, forms-audit-api and their dependencies,
 including MongoDB. Start them with
 the test harness in [forms-development-tools](https://github.com/DEFRA/forms-development-tools)
-(`test-harness/run-harness.sh`), which also adds the form the tests use.
+(`test-harness/run-harness.sh`).
+
+The tests sign in from the live version of the first form in `TEST_FORM_DEFINITION_IDS`, and do not fill it in or submit it.
+Where that is not set, they use the draft of the form with the slug `components`, which the test harness adds.
 
 Copy `.env.sample` to `.env`. The GOV.UK Pay values have to be set, although these tests do not use them, because the
 configuration is checked as a whole.
